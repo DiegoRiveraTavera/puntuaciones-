@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NavbarComponent } from '../../components/navbar/navbar';
+import { FutterComponent } from '../../components/futter/futter';
 
 // Pantalla «Sesion»: genera el enlace de sesión de un solo uso (la cámara se usa en Técnica)
 // Dirección base de los enlaces de sesión
@@ -7,7 +9,7 @@ const ENLACE_BASE = 'https://puntuaciones.vercel.app/sesion/';
 @Component({
   selector: 'app-camara',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NavbarComponent, FutterComponent],
   templateUrl: './camara.html',
   styleUrl: './camara.css'
 })

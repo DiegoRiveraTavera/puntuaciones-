@@ -44,6 +44,8 @@ export class NavbarComponent {
   private consultas = new Subject<string>();
 
   constructor(private router: Router, private searchService: SearchService) {
+    // Cada pantalla crea su propio menú: se marca la pestaña de la dirección actual
+    this.activeTab = this.tabs.find(tab => this.router.url.startsWith(tab.route))?.label ?? 'Inicio';
     this.consultas.pipe(
       debounceTime(250),
       // switchMap descarta respuestas viejas si el usuario sigue escribiendo
