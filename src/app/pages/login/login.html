@@ -1,5 +1,27 @@
-<div class="login-container">
+<main class="login">
+  <!-- Panel de marca -->
+  <section class="login-marca" aria-hidden="true">
+    <div class="marca">
+      <img src="/img/moriah.jpg" alt="" width="150" height="150" />
+      <span>Escuadrón Moriah</span>
+    </div>
+    <div class="marca-mensaje">
+      <span class="etiqueta">Puntuaciones</span>
+      <p class="frase">Juegos, técnica y formación.<br />Un solo marcador para todo el escuadrón.</p>
+    </div>
+    <ul class="marca-lista">
+      <li><span class="punto turquesa"></span>Ranking general en tiempo real</li>
+      <li><span class="punto morado"></span>Calificaciones guardadas en la nube</li>
+      <li><span class="punto blanco"></span>Funciona en el celular y en la web</li>
+    </ul>
+  </section>
+
+  <!-- Formulario -->
+  <section class="login-panel">
+  <div class="login-container">
+  <img class="logo-movil" src="/img/moriah.jpg" alt="Escuadrón Moriah" width="150" height="150" />
   <h2>Iniciar sesión</h2>
+  <p class="ayuda">Acceso exclusivo para la jefatura del escuadrón.</p>
 
   <form (ngSubmit)="iniciarSesion()" autocomplete="off">
     <label for="correo">Correo</label>
@@ -11,6 +33,8 @@
       [(ngModel)]="correo"
       [attr.maxlength]="maxCorreo + 1"
       autocomplete="username"
+      placeholder="jefatura@correo.com"
+      enterkeyhint="next"
       autocapitalize="none"
     />
 
@@ -23,6 +47,7 @@
         [(ngModel)]="password"
         [attr.maxlength]="maxPassword + 1"
         autocomplete="current-password"
+        enterkeyhint="go"
       />
       <button type="button" class="ojo" (click)="mostrar = !mostrar">
         {{ mostrar ? 'Ocultar' : 'Ver' }}
@@ -38,3 +63,5 @@
     </button>
   </form>
 </div>
+  </section>
+</main>

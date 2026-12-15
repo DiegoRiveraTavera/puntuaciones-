@@ -1,47 +1,79 @@
 <app-navbar></app-navbar>
 
-<div class="hero">
-  <div class="hero-texto">
-    <h2>Escuadrón Moriah</h2>
-    <p>La forma más rápida y justa de llevar el control de juegos, técnica, formación
-       y el ranking general de tu escuadrón. Registra, califica y consulta resultados
-       en tiempo real, sin hojas de papel ni cálculos a mano.</p>
+<section class="hero" aria-labelledby="hero-titulo">
+  <div class="hero-interior">
+    <div class="hero-texto">
+      <span class="hero-etiqueta">Puntuaciones · Escuadrón Moriah</span>
+      <h2 id="hero-titulo">Cada punto cuenta.<br />Llévalo en tiempo real.</h2>
+      <p>Registra juegos, califica la técnica y la formación, y consulta el ranking
+         general de tu escuadrón sin hojas de papel ni cálculos a mano.</p>
+      <div class="hero-acciones">
+        <a class="hero-btn principal" routerLink="/juegos">Registrar juegos</a>
+        <a class="hero-btn fantasma" routerLink="/lugares">Ver ranking</a>
+      </div>
+      <nav class="hero-atajos" aria-label="Accesos rápidos">
+        <span>Ir a</span>
+        <a routerLink="/formacion">Formación</a>
+        <a routerLink="/tecnica">Técnica</a>
+        <a routerLink="/estadisticas">Estadísticas</a>
+        <!-- <a routerLink="/camara">Sesión</a> -->
+      </nav>
+    </div>
+    <div class="hero-imagen">
+      <img src="/img/img3.jpg" alt="Escuadrón Moriah" class="hero-img" width="2048" height="1536" fetchpriority="high" />
+    </div>
   </div>
-  <div class="hero-imagen">
-  <img src="/img/img3.jpg" alt="Escuadrón Moriah" class="hero-img" />
-</div>
-</div>
+</section>
 
 <div class="container">
-  <!-- Clima del punto de reunión y recomendación (aire libre / bajo techo) -->
+  <!-- Clima: oculto por ahora, no se borra (se usó para la revisión del proyecto)
   <app-clima-widget></app-clima-widget>
+  -->
 
   <!-- Card Puntuaciones -->
-  <div class="card-header">
-    <h1>PUNTUACIONES</h1>
+  <div class="card-header encabezado-dia">
+    <div>
+      <h1>Escuadras del día</h1>
+      <p class="subtitulo">Elige la fecha de la sesión y registra las escuadras que participan.</p>
+    </div>
     <div class="fecha">
-      <label>FECHA:</label>
-      <input type="date" [ngModel]="fecha" (ngModelChange)="cambiarFecha($event)" />
+      <label for="fecha-sesion">Fecha</label>
+      <input id="fecha-sesion" type="date" [ngModel]="fecha" (ngModelChange)="cambiarFecha($event)" />
     </div>
   </div>
 
   <!-- Card Agregar Escuadra -->
   <div class="card-body">
-    <h3>Agregar Escuadra</h3>
+    <h3>Agregar escuadra</h3>
     <div class="input-row">
       <input
         type="text"
         placeholder="Nombre de la escuadra (ej: RRMS, ANK, ATL)"
+        maxlength="20" enterkeyhint="done"
         [(ngModel)]="nuevaEscuadra"
         (keydown.enter)="agregar()"
       />
       <button class="btn-agregar" (click)="agregar()">+ Agregar</button>
-      <button class="btn-guardar" (click)="guardar()" [disabled]="cargando()">💾 Guardar</button>
+      <button class="btn-guardar" (click)="guardar()" [disabled]="cargando()">Guardar</button>
     </div>
 
     <!-- Mensaje de guardado -->
-    <p class="msg-guardado" *ngIf="guardado()">✅ Escuadras guardadas correctamente</p>
-    <p class="msg-error-guardado" *ngIf="errorGuardado()">⚠️ {{ errorGuardado() }}</p>
+    <p class="msg-error-guardado" *ngIf="errorGuardado()">{{ errorGuardado() }}</p>
+  </div>
+
+  <!-- Esqueleto de la tabla mientras carga (mismo tamaño que la tabla real) -->
+  <div class="card-body" *ngIf="cargando() && escuadras().length === 0" aria-hidden="true">
+    <h3>Escuadras registradas</h3>
+    <table class="tabla-escuadras">
+      <thead><tr><th>#</th><th>Nombre</th><th>Acciones</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let _ of [1, 2]">
+          <td><span class="num-badge esqueleto circulo"></span></td>
+          <td><div class="nombre-cell"><div class="avatar esqueleto circulo"></div><span class="esqueleto linea">&nbsp;</span></div></td>
+          <td><button class="btn-eliminar" type="button" disabled tabindex="-1">Eliminar</button></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <!-- Tabla de escuadras -->
@@ -77,4 +109,4 @@
 
 </div>
 
-<app-futter></app-futter>
+<app-futter></app-futter>

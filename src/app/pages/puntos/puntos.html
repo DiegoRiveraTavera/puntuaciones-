@@ -1,0 +1,83 @@
+<app-navbar></app-navbar>
+
+<div class="container">
+  <div class="card-header">
+    <h1>Puntos + / −</h1>
+    <p class="subtitulo">Puntos sueltos que una escuadra gana o pierde durante el sábado. Se suman al conteo final del ranking.</p>
+    <p class="subtitulo" role="status">{{ cargando() ? 'Cargando movimientos…' : movimientos().length + (movimientos().length === 1 ? ' movimiento hoy' : ' movimientos hoy') }}</p>
+  </div>
+
+  @if (error()) {
+    <p class="msg-error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="rejilla">
+    <!-- Registrar -->
+    <section class="card-body registrar" aria-labelledby="titulo-registrar">
+      <h3 id="titulo-registrar">Registrar puntos</h3>
+      <form (ngSubmit)="agregar()" autocomplete="off">
+        <label class="etiqueta">Escuadra</label>
+        <app-selector class="campo-completo" [textos]="escuadras()" [(ngModel)]="escuadra" name="escuadra"
+          [placeholder]="cargando() ? 'Cargando escuadras…' : 'Elige una escuadra'"
+          [deshabilitado]="cargando()" etiquetaAccesible="Escuadra" />
+
+        <label class="etiqueta">Tipo</label>
+        <div class="segmentado" role="radiogroup" aria-label="Sumar o restar">
+          <button type="button" role="radio" class="mas" [class.activo]="signo() === 1" [attr.aria-checked]="signo() === 1" (click)="signo.set(1)">+ Suma</button>
+          <button type="button" role="radio" class="menos" [class.activo]="signo() === -1" [attr.aria-checked]="signo() === -1" (click)="signo.set(-1)">− Resta</button>
+        </div>
+
+        <label class="etiqueta" for="cantidad">Puntos</label>
+        <input id="cantidad" name="cantidad" type="number" min="1" [max]="maxPuntos" inputmode="numeric" placeholder="Ej. 10" [(ngModel)]="cantidad" />
+
+        <button type="submit" class="btn-agregar enviar" [disabled]="guardando() || cargando()">
+          {{ guardando() ? 'Guardando…' : (signo() === 1 ? 'Sumar puntos' : 'Restar puntos') }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Balance del día -->
+    <section class="card-body balance" aria-labelledby="titulo-balance">
+      <h3 id="titulo-balance">Balance de hoy</h3>
+      @if (cargando()) {
+        <div class="fila-balance"><span class="esqueleto linea">&nbsp;</span></div>
+        <div class="fila-balance"><span class="esqueleto linea">&nbsp;</span></div>
+      } @else if (balance().length === 0) {
+        <p class="vacio">Todavía no hay puntos sueltos hoy.</p>
+      } @else {
+        @for (b of balance(); track b.escuadra) {
+          <div class="fila-balance">
+            <span class="avatar">{{ b.escuadra.slice(0, 2).toUpperCase() }}</span>
+            <span class="nombre">{{ b.escuadra }}</span>
+            <span class="neto" [class.positivo]="b.total > 0" [class.negativo]="b.total < 0">{{ b.total > 0 ? '+' : b.total < 0 ? '−' : '' }}{{ b.total < 0 ? -b.total : b.total }}</span>
+          </div>
+        }
+      }
+    </section>
+  </div>
+
+  <!-- Movimientos -->
+  <section class="card-body" aria-labelledby="titulo-movs">
+    <h3 id="titulo-movs">Movimientos de hoy</h3>
+    @if (!cargando() && movimientos().length === 0) {
+      <p class="vacio">Aquí aparecerá cada punto que registres.</p>
+    }
+    <ul class="movimientos">
+      @for (p of movimientos(); track p.id) {
+        <li>
+          <span class="insignia" [class.positivo]="p.puntos > 0" [class.negativo]="p.puntos < 0">{{ p.puntos > 0 ? '+' : '−' }}{{ p.puntos < 0 ? -p.puntos : p.puntos }}</span>
+          <div class="detalle">
+            <strong>{{ p.escuadra }}</strong>
+            <span>{{ p.puntos > 0 ? 'Suma' : 'Resta' }}</span>
+          </div>
+          <time class="hora">{{ hora(p.creadoEn) }}</time>
+          <button type="button" class="quitar" [attr.aria-label]="'Eliminar ' + texto(p.puntos) + ' de ' + p.escuadra" (click)="eliminar(p)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<app-futter></app-futter>

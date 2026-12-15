@@ -3,34 +3,39 @@
 <div class="container">
 
   <div class="card-header">
-    <h1>ESTADÍSTICAS</h1>
+    <h1>Estadísticas</h1>
     <p class="subtitulo">Resumen visual del desempeño de todas las escuadras.</p>
-    <p class="subtitulo" *ngIf="fecha()">Sesión del {{ fechaTexto() }}</p>
+    <p class="subtitulo" role="status" *ngIf="cargando() || fecha()">{{ cargando() ? 'Cargando estadísticas…' : 'Sesión del ' + fechaTexto() }}</p>
   </div>
 
-  <p class="msg-estado" *ngIf="cargando()">Cargando estadísticas…</p>
-  <p class="msg-estado error" role="alert" *ngIf="error()">⚠️ {{ error() }}</p>
+  <p class="msg-estado error" role="alert" *ngIf="error()">{{ error() }}</p>
   <p class="msg-estado" *ngIf="!cargando() && !error() && puntos.length === 0">
     Todavía no hay puntos registrados.
   </p>
 
   <div class="stats-row">
     <div class="stat-box">
-      <span class="stat-num">{{ puntos.length }}</span>
+      <span class="stat-num">{{ cargando() ? '…' : puntos.length }}</span>
       <span class="stat-label">Escuadras</span>
     </div>
     <div class="stat-box">
-      <span class="stat-num">{{ totalGeneral }}</span>
+      <span class="stat-num">{{ cargando() ? '…' : totalGeneral }}</span>
       <span class="stat-label">Puntos totales</span>
     </div>
     <div class="stat-box">
-      <span class="stat-num">{{ promedio }}</span>
+      <span class="stat-num">{{ cargando() ? '…' : promedio }}</span>
       <span class="stat-label">Promedio</span>
     </div>
     <div class="stat-box lider">
-      <span class="stat-num">{{ lider?.nombre ?? '—' }}</span>
+      <span class="stat-num">{{ cargando() ? '…' : (lider?.nombre ?? '—') }}</span>
       <span class="stat-label">Líder actual</span>
     </div>
+  </div>
+
+  <!-- Esqueleto mientras carga: misma tarjeta y misma altura de gráfica -->
+  <div class="card-body" *ngIf="cargando()" aria-hidden="true">
+    <h3>Puntos totales por escuadra</h3>
+    <div class="grafica"></div>
   </div>
 
   <div class="card-body" *ngIf="puntos.length > 0">
@@ -39,7 +44,7 @@
       <div class="barra-col" *ngFor="let e of puntos; let i = index">
         <div class="barra-valor">{{ e.total }}</div>
         <div class="barra" [style.height.px]="getAltura(e.total)" [style.background]="getColor(i)"></div>
-        <div class="barra-nombre">{{ e.nombre }}</div>
+        <div class="barra-nombre" [title]="e.nombre">{{ e.nombre }}</div>
       </div>
     </div>
   </div>

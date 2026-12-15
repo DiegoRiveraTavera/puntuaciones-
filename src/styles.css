@@ -1,5 +1,25 @@
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   Puntuaciones · Sistema de diseño
+   Colores: solo la paleta del escuadrón (negro, grises, blanco, turquesa, morado)
+   ===================================================================== */
+
+/* Tipografías incluidas en la app (funcionan sin internet en el APK).
+   font-display: optional → si la fuente tarda, se queda la del sistema: el texto nunca salta */
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'Work Sans';
+  src: url('/fonts/work-sans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
+}
+
 :root {
+  /* Paleta (sin cambios) */
   --negro: #111111;
   --negro-suave: #333333;
   --gris: #767676;
@@ -14,12 +34,55 @@
   --morado: #7C3AED;
   --morado-oscuro: #5B21B6;
   --morado-claro: #EDE5FB;
+
+  /* Tipografía */
+  --fuente-titulos: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-texto: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Espacios (escala de 4 px) */
+  --esp-1: 4px;  --esp-2: 8px;  --esp-3: 12px; --esp-4: 16px;
+  --esp-5: 24px; --esp-6: 32px; --esp-7: 48px; --esp-8: 64px;
+
+  /* Radios y sombras */
+  --radio-sm: 10px;
+  --radio-md: 14px;
+  --radio-lg: 20px;
+  --radio-pill: 999px;
+  --sombra-tarjeta: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(17, 17, 17, 0.08);
+  --sombra-flotante: 0 12px 32px -12px rgba(17, 17, 17, 0.25);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Ancho del contenido */
+  --ancho-max: 1120px;
 }
+
+html { scroll-padding-top: 140px; }
 
 body {
   color: var(--negro);
-  background: var(--blanco);
+  background: var(--gris-fondo);
   margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulos);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+/* Foco visible y del color de la marca (teclado) */
+:focus-visible {
+  outline: 2px solid var(--morado);
+  outline-offset: 2px;
 }
 
 html, body { max-width: 100%; overflow-x: hidden; }
@@ -29,9 +92,47 @@ app-navbar { display: block; }
 /* Las tablas anchas se desplazan dentro de su tarjeta, no en toda la página */
 .card-body { overflow-x: auto; }
 
-@media (max-width: 700px) {
-  app-navbar { padding: 8px; }
-  .container { padding: 0 0.75rem !important; margin: 1rem auto !important; }
-  .card-header, .card-body { padding: 1rem !important; }
-  .card-header h1 { font-size: 20px !important; letter-spacing: 1px !important; }
+/* ---------- Se siente como app en el celular (mobile-native) ---------- */
+html {
+  -webkit-tap-highlight-color: transparent; /* sin destello gris al tocar */
+  -webkit-text-size-adjust: 100%;           /* sin letra inflada al girar el celular */
+}
+
+/* Botones y enlaces responden al instante (sin la espera de doble toque) */
+button, a, select, label, input[type="checkbox"] { touch-action: manipulation; }
+
+/* Mantener presionado un botón no selecciona su texto */
+button, .nav-tab, .tab-juego {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Respuesta al presionar (también en touch, donde no hay hover) */
+button:not(:disabled) { transition: transform 100ms ease-out; }
+button:not(:disabled):active { transform: scale(0.97); }
+
+/* Pantallas táctiles: campos de 16 px para que el iPhone no haga zoom,
+   y botones de al menos 44 px de alto para el dedo */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+  button, select { min-height: 44px; }
+  input[type="checkbox"] { width: 22px !important; height: 22px !important; }
+}
+
+/* Los números no bailan al cambiar (tablas de puntos) */
+table, .stat-num, .podio-pts, .barra-valor { font-variant-numeric: tabular-nums; }
+
+/* Esqueletos de carga: ocupan el mismo lugar que el contenido real */
+.esqueleto {
+  display: block;
+  background: var(--gris-fondo);
+  border-radius: 6px;
+  color: transparent;
+}
+.esqueleto.linea { height: 1em; width: 70%; }
+.esqueleto.circulo { border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

@@ -51,12 +51,6 @@ export class Lugares implements OnInit {
     return Math.max(0, ...this.puntos.map(e => e.total));
   }
 
-  getMedalla(index: number): string {
-    if (index === 0) return '🥇';
-    if (index === 1) return '🥈';
-    if (index === 2) return '🥉';
-    return `${index + 1}°`;
-  }
 
   getPosicionClass(index: number): string {
     if (index === 0) return 'oro';
@@ -81,4 +75,4 @@ getLiderTecnica(): PuntosEscuadra | undefined {
 getLiderFormacion(): PuntosEscuadra | undefined {
   return [...this.puntos].sort((a, b) => b.formacion - a.formacion)[0];
 }
-}
+}

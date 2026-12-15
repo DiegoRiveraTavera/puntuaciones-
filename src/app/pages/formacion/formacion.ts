@@ -5,12 +5,15 @@ import { NavbarComponent } from '../../components/navbar/navbar';
 import { FutterComponent } from "../../components/futter/futter";
 import { hoyLocal } from '../../services/datos/datos';
 import { mensajeError } from '../../services/supabase/supabase';
-import { DatosFormacion, FormacionRepositorio, formacionVacia } from '../../services/formacion/formacion-repositorio';
+import { avisos } from '../../services/avisos/avisos';
+import { SelectorComponent } from '../../components/selector/selector';
+import { DatosFormacion, FormacionRepositorio, Miembro, formacionVacia } from '../../services/formacion/formacion-repositorio';
+import { CURSOS, MAX_PRUEBAS, escribirCursos, escribirPruebas, leerCursos, leerPruebas, puntosCursos, puntosPruebas } from '../../services/formacion/cursos';
 
 @Component({
   selector: 'app-formacion',
   standalone: true,
-  imports: [NavbarComponent, CommonModule, FormsModule, FutterComponent],
+  imports: [NavbarComponent, CommonModule, FormsModule, FutterComponent, SelectorComponent],
   templateUrl: './formacion.html',
   styleUrl: './formacion.css'
 })
@@ -26,6 +29,11 @@ export class Formacion implements OnInit {
   guardando = signal(false);
 
   datos: { [escuadra: string]: DatosFormacion } = {};
+  /** Adeudo que cada escuadra arrastra de sábados anteriores (lo calcula el repositorio) */
+  adeudoAnterior: Record<string, number> = {};
+
+  readonly cursos = CURSOS;
+  readonly maxPruebas = MAX_PRUEBAS;
 
   // El repositorio se inyecta; con `new Formacion()` (pruebas unitarias) se usa uno nuevo
   constructor(private repo: FormacionRepositorio = new FormacionRepositorio()) {}
@@ -42,6 +50,7 @@ export class Formacion implements OnInit {
       const r = await this.repo.cargar(this.fecha);
       this.escuadrasDisponibles = r.escuadras;
       this.datos = r.datos;
+      this.adeudoAnterior = r.adeudoAnterior ?? {};
     } catch (e) {
       this.errorGuardado.set(mensajeError(e));
     } finally {
@@ -86,13 +95,64 @@ export class Formacion implements OnInit {
     return accesorios.filter(Boolean).length * 5;
   }
 
-  getTotalPuntos(d = this.datosActuales): number {
-    return this.getPuntosUniforme(d) + this.getPuntosMateriales(d) + this.getPuntosExtras(d);
+  // ── Cursos y pruebas (por miembro, solo cuentan los que tienen nombre) ──
+  private conNombre(d: DatosFormacion | null): Miembro[] {
+    return d ? d.miembros.filter(m => m.nombre.trim()) : [];
   }
 
+  getPuntosCursos(d = this.datosActuales): number {
+    return this.conNombre(d).reduce((s, m) => s + puntosCursos(m.cursos), 0);
+  }
+
+  getPuntosPruebas(d = this.datosActuales): number {
+    return this.conNombre(d).reduce((s, m) => s + puntosPruebas(m.pruebas), 0);
+  }
+
+  puntosMiembro(m: Miembro): number {
+    if (!m.nombre.trim()) return 0;
+    return puntosCursos(m.cursos) + puntosPruebas(m.pruebas);
+  }
+
+  tieneCurso(m: Miembro, clave: string): boolean {
+    return leerCursos(m.cursos).includes(clave);
+  }
+
+  alternarCurso(m: Miembro, clave: string): void {
+    const actuales = leerCursos(m.cursos);
+    m.cursos = escribirCursos(actuales.includes(clave) ? actuales.filter(c => c !== clave) : [...actuales, clave]);
+    this.guardado.set(false);
+  }
+
+  pruebasDe(m: Miembro, clave: string): number {
+    return leerPruebas(m.pruebas)[clave] ?? 0;
+  }
+
+  cambiarPruebas(m: Miembro, clave: string, valor: number | string | null): void {
+    const p = leerPruebas(m.pruebas);
+    p[clave] = Math.min(Math.max(Math.trunc(Number(valor) || 0), 0), MAX_PRUEBAS);
+    m.pruebas = escribirPruebas(p);
+    this.guardado.set(false);
+  }
+
+  getTotalPuntos(d = this.datosActuales): number {
+    return this.getPuntosUniforme(d) + this.getPuntosMateriales(d) + this.getPuntosExtras(d)
+      + this.getPuntosCursos(d) + this.getPuntosPruebas(d);
+  }
+
+  // ── Cuotas: el adeudo se arrastra de un sábado a otro ──
+  // extras.adeudo = cuota del día (lo que debía pagar hoy) · extras.cuotas = lo que pagó hoy
+  getAdeudoAnterior(): number {
+    return this.escuadraSeleccionada ? this.adeudoAnterior[this.escuadraSeleccionada] ?? 0 : 0;
+  }
+
+  dinero(n: number): string {
+    return n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
+  }
+
+  /** Adeudo total después de este sábado = anterior + cuota del día − lo que pagó */
   getAdeudo(): number {
     if (!this.datosActuales) return 0;
-    return (this.datosActuales.extras.adeudo || 0) - (this.datosActuales.extras.cuotas || 0);
+    return this.getAdeudoAnterior() + (this.datosActuales.extras.adeudo || 0) - (this.datosActuales.extras.cuotas || 0);
   }
 
   async guardar() {
@@ -112,15 +172,18 @@ export class Formacion implements OnInit {
       const m = d.materiales;
       if ([m.tecnica, m.quizz, m.juegos].some(v => v < 0 || !Number.isInteger(v))) {
         this.errorGuardado.set(`${escuadra}: los materiales deben ser números enteros de 0 o más.`);
+      avisos.error('No se guardó la formación', this.errorGuardado());
         return;
       }
       if (d.extras.cuotas < 0 || d.extras.adeudo < 0) {
         this.errorGuardado.set(`${escuadra}: las cuotas y el adeudo no pueden ser negativos.`);
+      avisos.error('No se guardó la formación', this.errorGuardado());
         return;
       }
     }
     if (filas.length === 0) {
       this.errorGuardado.set('Elige una escuadra y captura sus datos antes de guardar.');
+      avisos.error('No se guardó la formación', this.errorGuardado());
       return;
     }
 
@@ -130,8 +193,10 @@ export class Formacion implements OnInit {
       await this.repo.guardar(this.fecha, filas);
       this.guardado.set(true);
       setTimeout(() => this.guardado.set(false), 3000);
+      avisos.exito('Formación guardada', 'Los puntos de formación ya están actualizados.');
     } catch (e) {
       this.errorGuardado.set(mensajeError(e));
+      avisos.error('No se guardó la formación', this.errorGuardado());
     } finally {
       this.guardando.set(false);
     }

@@ -6,19 +6,19 @@
   <div class="card-header">
     <h1>Juegos</h1>
     <p class="subtitulo">Agrega juegos, define roles y registra los ganadores de cada enfrentamiento</p>
+    <p class="subtitulo" role="status">{{ cargando() ? 'Cargando juegos…' : juegos.length + (juegos.length === 1 ? ' juego registrado' : ' juegos registrados') }}</p>
   </div>
 
-  <p class="msg-cargando" *ngIf="cargando()">Cargando juegos…</p>
-  <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado() && !juegoActivo">⚠️ {{ errorGuardado() }}</p>
+  <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado() && !juegoActivo">{{ errorGuardado() }}</p>
 
   <!-- Agregar juego -->
   <div class="card-body">
     <h3>Agregar juego</h3>
     <div class="input-row">
-      <input type="text" placeholder="Nombre del juego (ej. Tiro al blanco)"
+      <input type="text" placeholder="Nombre del juego (ej. Tiro al blanco)" maxlength="60" enterkeyhint="done"
         [(ngModel)]="nuevoNombre" (keydown.enter)="agregarJuego()" />
-      <input type="number" placeholder="Valor (pts)" min="1"
-        [(ngModel)]="nuevoValor" style="width: 120px" />
+      <input type="number" placeholder="Valor (pts)" min="1" inputmode="numeric"
+        [(ngModel)]="nuevoValor" />
       <button class="btn-agregar" (click)="agregarJuego()">+ Agregar</button>
     </div>
   </div>
@@ -49,7 +49,7 @@
         <div class="rol-header">
           <span class="rol-titulo">Rol {{ rol.numero }}</span>
           <button class="btn-enf" (click)="agregarEnfrentamiento(rol)">+ Enfrentamiento</button>
-          <button class="btn-eliminar-rol" (click)="eliminarRol(juegoActivo!, ri)">✕</button>
+          <button class="btn-eliminar-rol" type="button" aria-label="Eliminar rol" (click)="eliminarRol(juegoActivo!, ri)">✕</button>
         </div>
 
         <!-- Enfrentamientos -->
@@ -59,12 +59,13 @@
             <div class="escuadras-enf">
               <div class="escuadra-select"
                 *ngFor="let esc of enf.escuadras; let si = index; trackBy: trackByIndex">
-                <select [(ngModel)]="enf.escuadras[si]">
-                  <option value="">-- Escuadra --</option>
-                  <option *ngFor="let e of escuadrasDisponibles" [value]="e">{{ e }}</option>
-                </select>
+                <app-selector [(ngModel)]="enf.escuadras[si]"
+                  [textos]="escuadrasDisponibles"
+                  placeholder="Escuadra"
+                  [etiquetaAccesible]="'Escuadra ' + (si + 1)" />
                 <button class="btn-quitar"
                   *ngIf="enf.escuadras.length > 2"
+                  type="button" aria-label="Quitar escuadra"
                   (click)="quitarEscuadraDelEnfrentamiento(enf, si)">✕</button>
               </div>
               <button class="btn-add-esc"
@@ -73,10 +74,11 @@
 
             <div class="ganador-select">
               <label>Ganador:</label>
-              <select [(ngModel)]="enf.ganador">
-                <option value="">-- Sin definir --</option>
-                <option *ngFor="let e of enf.escuadras" [value]="e" [disabled]="!e">{{ e || '...' }}</option>
-              </select>
+              <app-selector [(ngModel)]="enf.ganador"
+                [opciones]="opcionesGanador(enf)"
+                vacio="Sin definir"
+                placeholder="Sin definir"
+                etiquetaAccesible="Ganador" />
             </div>
 
             <button class="btn-eliminar"
@@ -96,11 +98,10 @@
 
     <div class="acciones">
       <button class="btn-guardar" (click)="guardar()" [disabled]="guardando()">
-        {{ guardando() ? 'Guardando…' : '💾 Guardar' }}
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
       </button>
-      <p class="msg-reintento" role="status" *ngIf="reintento()">⏳ {{ reintento() }}</p>
-      <p class="msg-guardado" *ngIf="guardado()">✅ Guardado correctamente</p>
-      <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado()">⚠️ {{ errorGuardado() }}</p>
+      <p class="msg-reintento" role="status" *ngIf="reintento()">{{ reintento() }}</p>
+      <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado()">{{ errorGuardado() }}</p>
     </div>
   </div>
 
@@ -122,4 +123,4 @@
   </div>
 
 </div>
-<app-futter></app-futter>
+<app-futter></app-futter>

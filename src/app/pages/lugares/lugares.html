@@ -4,35 +4,121 @@
 
   <!-- Header -->
   <div class="card-header">
-    <h1>🏆 Lugares</h1>
+    <h1>Lugares</h1>
     <p class="subtitulo">Ranking final basado en Juegos + Técnica + Formación</p>
-    <p class="subtitulo fecha-ranking" *ngIf="fecha()">Sesión del {{ fechaTexto() }}</p>
+    <p class="subtitulo fecha-ranking" role="status" *ngIf="cargando() || fecha()">{{ cargando() ? 'Cargando ranking…' : 'Sesión del ' + fechaTexto() }}</p>
   </div>
 
-  <p class="msg-estado" *ngIf="cargando()">Cargando ranking…</p>
-  <p class="msg-estado error" role="alert" *ngIf="error()">⚠️ {{ error() }}</p>
+  <p class="msg-estado error" role="alert" *ngIf="error()">{{ error() }}</p>
   <p class="msg-estado" *ngIf="!cargando() && !error() && puntos.length === 0">
     Todavía no hay puntos registrados. Captura Juegos, Técnica o Formación y vuelve aquí.
   </p>
 
+  <!-- Esqueleto mientras carga: mismas tarjetas y tabla, así nada salta al llegar los datos -->
+  <ng-container *ngIf="cargando()">
+  <div class="podio-wrapper" aria-hidden="true">
+    <div class="podio-card plata">
+      <div class="medalla">&nbsp;</div>
+      <div class="avatar grande esqueleto circulo"></div>
+      <div class="podio-nombre"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-pts"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-base base-2"></div>
+    </div>
+    <div class="podio-card oro">
+      <div class="medalla">&nbsp;</div>
+      <div class="avatar grande esqueleto circulo"></div>
+      <div class="podio-nombre"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-pts"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-base base-1"></div>
+    </div>
+    <div class="podio-card bronce">
+      <div class="medalla">&nbsp;</div>
+      <div class="avatar grande esqueleto circulo"></div>
+      <div class="podio-nombre"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-pts"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="podio-base base-3"></div>
+    </div>
+  </div>
+  <div class="card-body" aria-hidden="true">
+    <h3>Clasificación completa</h3>
+    <table class="tabla-lugares">
+      <thead>
+        <tr><th>Lugar</th><th>Escuadra</th><th>Juegos</th><th>Técnica</th><th>Formación</th><th>Extra</th><th>Total</th><th>Progreso</th></tr>
+      </thead>
+      <tbody>
+          <tr>
+            <td class="lugar"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="nombre-cell"><div class="avatar esqueleto circulo"></div><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="total-cell"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="barra-cell"><div class="barra-wrapper"></div></td>
+          </tr>
+          <tr>
+            <td class="lugar"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="nombre-cell"><div class="avatar esqueleto circulo"></div><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="total-cell"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="barra-cell"><div class="barra-wrapper"></div></td>
+          </tr>
+          <tr>
+            <td class="lugar"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="nombre-cell"><div class="avatar esqueleto circulo"></div><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="pts-cell"><span class="chip esqueleto">&nbsp;&nbsp;</span></td>
+            <td class="total-cell"><span class="esqueleto linea">&nbsp;</span></td>
+            <td class="barra-cell"><div class="barra-wrapper"></div></td>
+          </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="fila-resumen" aria-hidden="true">
+    <div class="resumen-card">
+      <div class="resumen-icono">&nbsp;</div>
+      <div class="resumen-label"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-top"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-pts"><span class="esqueleto linea">&nbsp;</span></div>
+    </div>
+    <div class="resumen-card">
+      <div class="resumen-icono">&nbsp;</div>
+      <div class="resumen-label"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-top"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-pts"><span class="esqueleto linea">&nbsp;</span></div>
+    </div>
+    <div class="resumen-card">
+      <div class="resumen-icono">&nbsp;</div>
+      <div class="resumen-label"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-top"><span class="esqueleto linea">&nbsp;</span></div>
+      <div class="resumen-pts"><span class="esqueleto linea">&nbsp;</span></div>
+    </div>
+  </div>
+  </ng-container>
+
   <!-- Podio top 3 -->
   <div class="podio-wrapper">
     <div class="podio-card plata" *ngIf="getRanking()[1]">
-      <div class="medalla">🥈</div>
+      <div class="medalla"></div>
       <div class="avatar grande">{{ getRanking()[1].nombre.slice(0,2) }}</div>
       <div class="podio-nombre">{{ getRanking()[1].nombre }}</div>
       <div class="podio-pts">{{ getRanking()[1].total }} pts</div>
       <div class="podio-base base-2">2°</div>
     </div>
     <div class="podio-card oro" *ngIf="getRanking()[0]">
-      <div class="medalla">🥇</div>
+      <div class="medalla corona" aria-label="Primer lugar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 17h12l3.5-9.5-5.5 4.5L12 4l-4 8z"/><path d="M6 20.5h12"/></svg></div>
       <div class="avatar grande">{{ getRanking()[0].nombre.slice(0,2) }}</div>
       <div class="podio-nombre">{{ getRanking()[0].nombre }}</div>
       <div class="podio-pts">{{ getRanking()[0].total }} pts</div>
       <div class="podio-base base-1">1°</div>
     </div>
     <div class="podio-card bronce" *ngIf="getRanking()[2]">
-      <div class="medalla">🥉</div>
+      <div class="medalla"></div>
       <div class="avatar grande">{{ getRanking()[2].nombre.slice(0,2) }}</div>
       <div class="podio-nombre">{{ getRanking()[2].nombre }}</div>
       <div class="podio-pts">{{ getRanking()[2].total }} pts</div>
@@ -51,6 +137,7 @@
           <th>Juegos</th>
           <th>Técnica</th>
           <th>Formación</th>
+          <th>Extra</th>
           <th>Total</th>
           <th>Progreso</th>
         </tr>
@@ -59,8 +146,8 @@
         <tr *ngFor="let e of getRanking(); let i = index"
             [class]="getPosicionClass(i)">
           <td class="lugar">
-            <span *ngIf="i < 3">{{ getMedalla(i) }}</span>
-            <span *ngIf="i >= 3" class="num-lugar">{{ i + 1 }}°</span>
+            <span class="puesto" [class.p1]="i === 0" [class.p2]="i === 1" [class.p3]="i === 2"
+                  [attr.aria-label]="'Lugar ' + (i + 1)">{{ i + 1 }}</span>
           </td>
           <td class="nombre-cell">
             <div class="avatar">{{ e.nombre.slice(0,2) }}</div>
@@ -74,6 +161,9 @@
           </td>
           <td class="pts-cell">
             <span class="chip formacion">{{ e.formacion }}</span>
+          </td>
+          <td class="pts-cell">
+            <span class="chip extra" [class.negativo]="e.extra < 0">{{ e.extra > 0 ? '+' : e.extra < 0 ? '−' : '' }}{{ e.extra < 0 ? -e.extra : e.extra }}</span>
           </td>
           <td class="total-cell">{{ e.total }}</td>
           <td class="barra-cell">
@@ -90,19 +180,19 @@
   <!-- Resumen de puntos por sección -->
   <div class="fila-resumen" *ngIf="puntos.length > 0">
   <div class="resumen-card">
-    <div class="resumen-icono">🎮</div>
+    <div class="resumen-icono juegos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
     <div class="resumen-label">Juegos</div>
     <div class="resumen-top">{{ getLiderJuegos()?.nombre }} lidera</div>
     <div class="resumen-pts">{{ getLiderJuegos()?.juegos }} pts</div>
   </div>
   <div class="resumen-card">
-    <div class="resumen-icono">🔧</div>
+    <div class="resumen-icono tecnica"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div>
     <div class="resumen-label">Técnica</div>
     <div class="resumen-top">{{ getLiderTecnica()?.nombre }} lidera</div>
     <div class="resumen-pts">{{ getLiderTecnica()?.tecnica }} pts</div>
   </div>
   <div class="resumen-card">
-    <div class="resumen-icono">📋</div>
+    <div class="resumen-icono formacion"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
     <div class="resumen-label">Formación</div>
     <div class="resumen-top">{{ getLiderFormacion()?.nombre }} lidera</div>
     <div class="resumen-pts">{{ getLiderFormacion()?.formacion }} pts</div>

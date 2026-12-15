@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, DestroyRef, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ViewChild, ElementRef, DestroyRef, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,18 +17,21 @@ type EstadoBusqueda = 'inactivo' | 'buscando' | 'listo' | 'error';
   templateUrl: '../navbar/navbar.html',
   styleUrl: '../navbar/navbar.css'
 })
-export class NavbarComponent {
+export class NavbarComponent implements AfterViewInit {
   @ViewChild('searchInput') searchInput!: ElementRef;
+  @ViewChild('pestanas') pestanas?: ElementRef<HTMLElement>;
 
   tabs = [
     { label: 'Inicio',    route: '/inicio' },
     { label: 'Formación', route: '/formacion' },
     { label: 'Juegos',    route: '/juegos' },
     { label: 'Técnica',   route: '/tecnica' },
+    { label: 'Puntos ±',  route: '/puntos' },
     { label: 'Lugares',   route: '/lugares' },
     { label: 'Acerca',    route: '/acerca' },
     { label: 'Estadísticas', route: '/estadisticas' },
-    { label: 'Sesion',    route: '/camara' },
+    // Sesión (enlace de un solo uso): oculta por ahora, no se borra
+    // { label: 'Sesion',    route: '/camara' },
   ];
 
   activeTab = 'Inicio';
@@ -62,6 +65,15 @@ export class NavbarComponent {
       this.results.set(r.datos);
       this.estado.set(r.vacia ? 'inactivo' : r.ok ? 'listo' : 'error');
     });
+  }
+
+  // Celular: la pestaña de la pantalla actual queda centrada en el slider
+  ngAfterViewInit() {
+    const fila = this.pestanas?.nativeElement;
+    const activa = fila?.querySelector<HTMLElement>('.nav-tab.active');
+    if (fila && activa && fila.scrollWidth > fila.clientWidth) {
+      fila.scrollLeft = activa.offsetLeft - (fila.clientWidth - activa.offsetWidth) / 2;
+    }
   }
 
   setActive(tab: { label: string; route: string }) {

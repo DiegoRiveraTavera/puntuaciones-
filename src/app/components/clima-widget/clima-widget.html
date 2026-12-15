@@ -1,4 +1,4 @@
-<section class="clima" aria-labelledby="clima-titulo">
+<section class="clima" [class.consultando]="cargando() && !clima()" aria-labelledby="clima-titulo">
   <div class="clima-encabezado">
     <h3 id="clima-titulo">Clima para la actividad</h3>
     <span class="clima-lugar">📍 {{ lugar().nombre }}</span>
@@ -37,12 +37,12 @@
 
   <div class="clima-botones">
     <button type="button" class="btn-clima" (click)="actualizar()" [disabled]="cargando()">
-      {{ cargando() ? 'Consultando…' : '↻ Actualizar' }}
+      {{ cargando() ? 'Consultando…' : 'Actualizar' }}
     </button>
     @if (lugar().nombre === 'Tu ubicación') {
       <button type="button" class="btn-clima secundario" (click)="usarPuntoDeReunion()" [disabled]="cargando()">Ver punto de reunión</button>
     } @else {
-      <button type="button" class="btn-clima secundario" (click)="usarMiUbicacion()" [disabled]="cargando()">📡 Usar mi ubicación</button>
+      <button type="button" class="btn-clima secundario" (click)="usarMiUbicacion()" [disabled]="cargando()">Usar mi ubicación</button>
     }
   </div>
 </section>

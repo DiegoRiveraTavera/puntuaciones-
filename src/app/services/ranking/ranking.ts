@@ -5,6 +5,8 @@ export interface PuntosEscuadra {
   juegos: number;
   tecnica: number;
   formacion: number;
+  /** Puntos + / − sueltos (0 si aún no se crea la tabla en Supabase) */
+  extra: number;
   total: number;
 }
 
@@ -30,7 +32,8 @@ export async function obtenerRanking(fecha?: string): Promise<Ranking> {
 
   const { data, error } = await sb
     .from('ranking_general')
-    .select('escuadra, puntos_juegos, puntos_tecnica, puntos_formacion, total')
+    // '*' para que siga funcionando antes y después de ejecutar 04_puntos_extra.sql
+    .select('*')
     .eq('fecha', dia)
     .order('escuadra_id');
   if (error) throw error;
@@ -42,6 +45,7 @@ export async function obtenerRanking(fecha?: string): Promise<Ranking> {
       juegos: Number(f.puntos_juegos),
       tecnica: Number(f.puntos_tecnica),
       formacion: Number(f.puntos_formacion),
+      extra: Number(f.puntos_extra ?? 0),
       total: Number(f.total),
     })),
   };

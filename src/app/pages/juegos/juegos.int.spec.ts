@@ -8,6 +8,7 @@ import { Tecnica } from '../tecnica/tecnica';
 import { TecnicaRepositorio, CalificacionBD, FilaParaGuardar } from '../../services/tecnica/tecnica-repositorio';
 import { Juego, JuegosRepositorio } from '../../services/juegos/juegos-repositorio';
 import { config as rxjsConfig } from 'rxjs';
+import { avisos } from '../../services/avisos/avisos';
 
 /**
  * PRÁCTICA — Pirámide de pruebas
@@ -40,10 +41,19 @@ async function escribir(f: ComponentFixture<unknown>, input: HTMLInputElement, v
   input.dispatchEvent(new Event('input'));
   await estable(f);
 }
-async function elegir(f: ComponentFixture<unknown>, select: HTMLSelectElement, valor: string) {
-  select.value = valor;
-  select.dispatchEvent(new Event('change'));
+/** Elige una opción en el selector de la app (<app-selector>): abre la lista y toca la opción */
+async function elegir(f: ComponentFixture<unknown>, selector: HTMLElement, valor: string) {
+  (selector.querySelector('.disparador') as HTMLButtonElement).click();
   await estable(f);
+  const opcion = Array.from(selector.querySelectorAll<HTMLElement>('[role=option]')).find(o => o.textContent?.trim() === valor);
+  if (!opcion) throw new Error(`El selector no tiene la opción "${valor}"`);
+  opcion.click();
+  await estable(f);
+}
+/** El último aviso flotante (toast) que mostró la app */
+function ultimoAviso(): string {
+  const l = avisos.lista();
+  return l.length ? l[l.length - 1].titulo : '';
 }
 async function clic(f: ComponentFixture<unknown>, boton: HTMLElement) {
   boton.click();
@@ -103,10 +113,10 @@ describe('INTEGRACIÓN · Juegos — formulario, lógica y vista', () => {
     await clic(f, botonConTexto(f, '+ Agregar rol'));
     await clic(f, botonConTexto(f, '+ Enfrentamiento'));
 
-    const selects = qa<HTMLSelectElement>(f, '.escuadra-select select');
+    const selects = qa<HTMLElement>(f, '.escuadra-select app-selector');
     await elegir(f, selects[0], 'RRMS');
     await elegir(f, selects[1], 'ANK');
-    await elegir(f, q(f, '.ganador-select select'), 'ANK');
+    await elegir(f, q<HTMLElement>(f, '.ganador-select app-selector'), 'ANK');
 
     const resumen = qa<HTMLElement>(f, '.ranking-item');
     expect(resumen.length).toBe(1);
@@ -129,17 +139,17 @@ describe('INTEGRACIÓN · Juegos — formulario, lógica y vista', () => {
     await clic(f, botonConTexto(f, '+ Enfrentamiento'));
     await clic(f, botonConTexto(f, '+ escuadra'));
 
-    const selects = qa<HTMLSelectElement>(f, '.escuadra-select select');
+    const selects = qa<HTMLElement>(f, '.escuadra-select app-selector');
     await elegir(f, selects[0], 'RRMS');
     await elegir(f, selects[1], 'ANK');
     await elegir(f, selects[2], 'ATL');
-    await elegir(f, q(f, '.ganador-select select'), 'ANK');
+    await elegir(f, q<HTMLElement>(f, '.ganador-select app-selector'), 'ANK');
     expect(q(f, '.ranking-item').textContent).toContain('ANK');
 
     // Botón ✕ de la segunda escuadra (ANK)
     await clic(f, qa<HTMLElement>(f, '.escuadra-select')[1].querySelector('.btn-quitar') as HTMLElement);
 
-    expect(qa(f, '.escuadra-select select').length).toBe(2);
+    expect(qa(f, '.escuadra-select app-selector').length).toBe(2);
     expect(qa(f, '.ranking-item').length).withContext('escuadras con puntos en el resumen').toBe(0);
   });
 
@@ -147,14 +157,14 @@ describe('INTEGRACIÓN · Juegos — formulario, lógica y vista', () => {
     await crearJuegoDesdeFormulario('Tiro al blanco', '15');
     await clic(f, botonConTexto(f, '+ Agregar rol'));
     await clic(f, botonConTexto(f, '+ Enfrentamiento'));
-    const selects = qa<HTMLSelectElement>(f, '.escuadra-select select');
+    const selects = qa<HTMLElement>(f, '.escuadra-select app-selector');
     await elegir(f, selects[0], 'RRMS');
     await elegir(f, selects[1], 'ATL');
-    await elegir(f, q(f, '.ganador-select select'), 'ATL');
+    await elegir(f, q<HTMLElement>(f, '.ganador-select app-selector'), 'ATL');
 
     await clic(f, botonConTexto(f, 'Guardar'));
     expect(repoJuegos.guardar).toHaveBeenCalledTimes(1);
-    expect(q(f, '.msg-guardado').textContent).toContain('Guardado correctamente');
+    expect(ultimoAviso()).toBe('Juegos guardados');
 
     // Se vuelve a abrir la pantalla: los datos vienen de la "base"
     f.destroy();
@@ -240,7 +250,7 @@ describe('INTEGRACIÓN · Técnica — componente, base de datos (doble) y clien
     req.flush({ ok: true });
     await estable(f);
 
-    expect(q(f, '.msg-guardado').textContent).toContain('Calificaciones guardadas');
+    expect(ultimoAviso()).toBe('Calificaciones guardadas');
   });
 
   it('I-05 sin calificaciones no guarda ni envía ninguna notificación', async () => {

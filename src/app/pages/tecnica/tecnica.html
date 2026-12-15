@@ -8,7 +8,7 @@
   </div>
 
 <div class="card-body tecnica-banner-wrapper">
-  <img src="/img/img1.jpg" alt="Prueba técnica" class="tecnica-banner" />
+  <img src="/img/img1.jpg" alt="Prueba técnica" class="tecnica-banner" width="1536" height="2048" />
 </div>
   <!-- Tabla de calificaciones -->
   <div class="card-body">
@@ -27,31 +27,31 @@
             {{ escuadra }}
           </td>
           <td>
-            <input type="number" min="1" max="10"
+            <input type="number" min="1" max="10" inputmode="numeric"
               #cFuerza [ngModel]="calificaciones[escuadra].fuerza"
               (ngModelChange)="fijar(escuadra, 'fuerza', $event, cFuerza)"
               [class]="getColor(calificaciones[escuadra].fuerza)" />
           </td>
           <td>
-            <input type="number" min="1" max="10"
+            <input type="number" min="1" max="10" inputmode="numeric"
               #cUtilidad [ngModel]="calificaciones[escuadra].utilidad"
               (ngModelChange)="fijar(escuadra, 'utilidad', $event, cUtilidad)"
               [class]="getColor(calificaciones[escuadra].utilidad)" />
           </td>
           <td>
-            <input type="number" min="1" max="10"
+            <input type="number" min="1" max="10" inputmode="numeric"
               #cFirmeza [ngModel]="calificaciones[escuadra].firmeza"
               (ngModelChange)="fijar(escuadra, 'firmeza', $event, cFirmeza)"
               [class]="getColor(calificaciones[escuadra].firmeza)" />
           </td>
           <td>
-            <input type="number" min="1" max="10"
+            <input type="number" min="1" max="10" inputmode="numeric"
               #cEstabilidad [ngModel]="calificaciones[escuadra].estabilidad"
               (ngModelChange)="fijar(escuadra, 'estabilidad', $event, cEstabilidad)"
               [class]="getColor(calificaciones[escuadra].estabilidad)" />
           </td>
           <td>
-            <input type="number" min="1" max="10"
+            <input type="number" min="1" max="10" inputmode="numeric"
               #cOriginalidad [ngModel]="calificaciones[escuadra].originalidad"
               (ngModelChange)="fijar(escuadra, 'originalidad', $event, cOriginalidad)"
               [class]="getColor(calificaciones[escuadra].originalidad)" />
@@ -80,13 +80,13 @@
 
         <div class="foto-botones">
           <button type="button" class="btn-foto" (click)="tomarFoto(escuadra)">
-            📷 {{ fotos()[escuadra] ? 'Repetir foto' : 'Tomar foto' }}
+            {{ fotos()[escuadra] ? 'Repetir foto' : 'Tomar foto' }}
           </button>
           <button type="button" class="btn-foto-quitar" *ngIf="fotos()[escuadra]"
             [attr.aria-label]="'Quitar foto de ' + escuadra"
             (click)="quitarFoto(escuadra)">✕</button>
         </div>
-        <button type="button" class="btn-historial" (click)="verHistorial(escuadra)">🗂️ Ver historial</button>
+        <button type="button" class="btn-historial" (click)="verHistorial(escuadra)">Ver historial</button>
       </div>
     </div>
     <p class="msg-error-foto" *ngIf="errorFoto()">{{ errorFoto() }}</p>
@@ -98,7 +98,7 @@
         <button type="button" class="btn-foto-quitar" aria-label="Cerrar historial" (click)="cerrarHistorial()">✕</button>
       </div>
       <p class="fotos-ayuda" *ngIf="cargandoHistorial()">Cargando fotos…</p>
-      <p class="msg-error-foto" *ngIf="errorHistorial()" role="alert">⚠️ {{ errorHistorial() }}</p>
+      <p class="msg-error-foto" *ngIf="errorHistorial()" role="alert">{{ errorHistorial() }}</p>
       <p class="fotos-ayuda" *ngIf="!cargandoHistorial() && historial()?.length === 0">
         Todavía no hay fotos guardadas de {{ historialEscuadra }}.
       </p>
@@ -112,12 +112,11 @@
 
     <div class="acciones">
       <button class="btn-guardar" (click)="guardar()" [disabled]="guardando()">
-        {{ guardando() ? 'Guardando…' : '💾 Guardar calificaciones' }}
+        {{ guardando() ? 'Guardando…' : 'Guardar calificaciones' }}
       </button>
-      <p class="msg-guardado" *ngIf="guardado()">✅ Calificaciones guardadas</p>
-      <p class="msg-error-foto" *ngIf="errorGuardado()" role="alert">⚠️ {{ errorGuardado() }}</p>
-      <p class="msg-aviso" *ngIf="aviso()">🔄 {{ aviso() }}</p>
-      <p class="msg-error-foto" *ngIf="errorNotificacion()">⚠️ {{ errorNotificacion() }}</p>
+      <p class="msg-error-foto" *ngIf="errorGuardado()" role="alert">{{ errorGuardado() }}</p>
+      <p class="msg-aviso" *ngIf="aviso()">{{ aviso() }}</p>
+      <p class="msg-error-foto" *ngIf="errorNotificacion()">{{ errorNotificacion() }}</p>
     </div>
   </div>
 
@@ -138,4 +137,4 @@
   </div>
 
 </div>
-<app-futter></app-futter>
+<app-futter></app-futter>

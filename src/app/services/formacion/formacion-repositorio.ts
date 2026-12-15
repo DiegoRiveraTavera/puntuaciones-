@@ -59,11 +59,12 @@ export interface FormacionParaGuardar {
 @Injectable({ providedIn: 'root' })
 export class FormacionRepositorio {
 
-  async cargar(fecha: string): Promise<{ escuadras: string[]; datos: Record<string, DatosFormacion> }> {
+  async cargar(fecha: string): Promise<{ escuadras: string[]; datos: Record<string, DatosFormacion>; adeudoAnterior: Record<string, number> }> {
     const escuadras = await escuadrasParaElegir(fecha);
     const datos: Record<string, DatosFormacion> = {};
+    const adeudoAnterior = await this.adeudoAnterior(fecha);
     const sesionId = await obtenerSesion(fecha, false);
-    if (sesionId === null) return { escuadras, datos };
+    if (sesionId === null) return { escuadras, datos, adeudoAnterior };
 
     const { data, error } = await supabase()
       .from('formacion')
@@ -86,7 +87,27 @@ export class FormacionRepositorio {
       datos[f.escuadra.nombre] = d;
       if (!escuadras.includes(f.escuadra.nombre)) escuadras.push(f.escuadra.nombre);
     }
-    return { escuadras, datos };
+    return { escuadras, datos, adeudoAnterior };
+  }
+
+  /**
+   * Adeudo que cada escuadra arrastra de los sábados ANTERIORES a `fecha`:
+   * suma de (cuota del día − lo que pagó) de cada sábado. Como se recalcula siempre desde los
+   * sábados guardados, corregir un sábado viejo ajusta automáticamente los siguientes.
+   * En la tabla `formacion`: columna `adeudo` = cuota del día, columna `cuotas` = lo que pagó.
+   */
+  async adeudoAnterior(fecha: string): Promise<Record<string, number>> {
+    const { data, error } = await supabase()
+      .from('formacion')
+      .select('cuotas, adeudo, escuadra:escuadras ( nombre ), sesiones!inner ( fecha )')
+      .lt('sesiones.fecha', fecha);
+    if (error) throw error;
+    const r: Record<string, number> = {};
+    for (const f of (data ?? []) as unknown as { cuotas: number | string; adeudo: number | string; escuadra: { nombre: string } | null }[]) {
+      if (!f.escuadra) continue;
+      r[f.escuadra.nombre] = (r[f.escuadra.nombre] ?? 0) + Number(f.adeudo) - Number(f.cuotas);
+    }
+    return r;
   }
 
   async guardar(fecha: string, filas: FormacionParaGuardar[]): Promise<void> {

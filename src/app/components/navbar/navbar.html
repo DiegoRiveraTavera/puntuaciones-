@@ -1,16 +1,27 @@
-<nav class="navbar">
-<img src="/img/moriah.jpg" alt="Logo" class="nav-logo-img" />
-  <div class="nav-tabs">
+<nav class="navbar" aria-label="Principal">
+  <a class="marca" routerLink="/inicio" aria-label="Escuadrón Moriah · ir a Inicio">
+    <img src="/img/moriah.jpg" alt="" class="nav-logo-img" width="150" height="150" />
+    <span class="marca-texto">
+      <strong>Escuadrón Moriah</strong>
+      <small>Puntuaciones</small>
+    </span>
+  </a>
+
+  <!-- Pestañas: en celular se deslizan de lado (slider) -->
+  <div class="nav-tabs" #pestanas>
     <button
       *ngFor="let tab of tabs"
+      type="button"
       class="nav-tab"
       [class.active]="activeTab === tab.label"
+      [attr.aria-current]="activeTab === tab.label ? 'page' : null"
       (click)="setActive(tab)">
       {{ tab.label }}
     </button>
   </div>
 
-  <!-- BUSCADOR -->
+  <div class="nav-acciones">
+  <!-- BUSCADOR: oculto por ahora, no se borra (el buscador necesita el servidor con Elasticsearch)
   <div class="search-wrapper" [class.open]="searchOpen">
     <input
       *ngIf="searchOpen"
@@ -22,9 +33,13 @@
       (keydown.escape)="closeSearch()"
       #searchInput
     />
-    <button class="search-btn" (click)="toggleSearch()">🔍</button>
+    <button type="button" class="search-btn" (click)="toggleSearch()" [attr.aria-label]="searchOpen ? 'Cerrar búsqueda' : 'Buscar'" [attr.aria-expanded]="searchOpen">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        @if (searchOpen) { <path d="M18 6 6 18M6 6l12 12" /> } @else { <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /> }
+      </svg>
+    </button>
 
-    <!-- Resultados -->
+    [ Resultados ]
     <div class="search-results" *ngIf="searchOpen && results().length > 0">
       <div
         class="search-item"
@@ -36,22 +51,24 @@
       </div>
     </div>
 
-    <!-- Buscando -->
+    [ Buscando ]
     <div class="search-results" *ngIf="searchOpen && estado() === 'buscando' && results().length === 0">
       <div class="search-empty">Buscando…</div>
     </div>
 
-    <!-- Sin resultados (solo cuando el servidor respondió bien y no hubo coincidencias) -->
+    [ Sin resultados (solo cuando el servidor respondió bien y no hubo coincidencias) ]
     <div class="search-results" *ngIf="searchOpen && estado() === 'listo' && results().length === 0">
       <div class="search-empty">Sin resultados para "{{ searchQuery }}"</div>
     </div>
 
-    <!-- Error del servidor (REQ-17) -->
+    [ Error del servidor (REQ-17) ]
     <div class="search-results" *ngIf="searchOpen && estado() === 'error'" role="alert">
       <div class="search-empty search-error">No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.</div>
     </div>
   </div>
+  -->
 
 <!--  <button class="nav-more">+ −</button> -->
- <button class="nav-login nav-salir" (click)="salir()">Salir</button>
+  <button type="button" class="nav-salir" (click)="salir()">Salir</button>
+  </div>
 </nav>

@@ -65,8 +65,10 @@
   cursor: pointer;
 }
 
-.watch-btn:hover {
-  background: #f5f5f5;
+@media (hover: hover) and (pointer: fine) {
+  .watch-btn:hover {
+    background: #f5f5f5;
+  }
 }
 
 .watch-btn:disabled {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { FutterComponent } from '../../components/futter/futter';
@@ -16,7 +16,8 @@ const ENLACE_BASE = 'https://puntuaciones.vercel.app/sesion/';
 export class Camara {
   // Enlace de sesión (se genera uno nuevo cada vez que se entra a la página)
   enlace = this.generarEnlace();
-  avisoEnlace = '';
+  // Signal: la app es zoneless y el aviso cambia después de un await
+  avisoEnlace = signal('');
 
   // Crea un enlace con código aleatorio, tipo "abc-defg-hij"
   generarEnlace(): string {
@@ -30,9 +31,9 @@ export class Camara {
   async copiarEnlace(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.enlace);
-      this.avisoEnlace = 'Enlace copiado.';
+      this.avisoEnlace.set('Enlace copiado.');
     } catch {
-      this.avisoEnlace = 'No se pudo copiar el enlace.';
+      this.avisoEnlace.set('No se pudo copiar el enlace.');
     }
   }
 

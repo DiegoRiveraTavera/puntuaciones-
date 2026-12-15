@@ -1,22 +1,82 @@
-.footer { background-color: var(--negro); color: white; padding: 30px 20px 16px; width: 100%; margin-top: 30px; box-sizing: border-box; }
-.footer-grid { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; text-align: left; }
-.footer-info h3 { margin: 0; font-size: 20px; font-weight: bold; }
-.footer-info p { margin-top: 8px; font-size: 14px; color: #d1d5db; }
-.footer-social { display: flex; gap: 12px; margin-top: 12px; }
-.footer-social a { color: #d1d5db; transition: color 0.15s; }
-.footer-social a:hover { color: var(--turquesa); }
-.footer-contacto { flex: 1; max-width: 320px; }
-.footer-contacto h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
-.footer-contacto form { display: flex; flex-direction: column; gap: 8px; }
+/* ===== Pie de página ===== */
+.footer {
+  background-color: var(--negro);
+  color: var(--blanco);
+  padding: var(--esp-7) var(--esp-5) calc(var(--esp-5) + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  margin-top: var(--esp-7);
+  box-sizing: border-box;
+}
+.footer-grid {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-6);
+  flex-wrap: wrap;
+  text-align: left;
+}
+.footer-marca { display: flex; align-items: center; gap: var(--esp-3); }
+.footer-marca img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.footer-info h3 { margin: 0; font-family: var(--fuente-titulos); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.footer-info p { margin: var(--esp-3) 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.65); }
+.footer-social { display: flex; gap: var(--esp-2); margin-top: var(--esp-4); }
+.footer-social a {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.8);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-social a:hover { background: rgba(255, 255, 255, 0.08); color: var(--turquesa); border-color: var(--turquesa); }
+}
+.footer-contacto { flex: 1; max-width: 380px; min-width: 260px; }
+.footer-contacto h4 { margin: 0 0 var(--esp-3); font-family: var(--fuente-titulos); font-size: 17px; font-weight: 600; }
+.footer-contacto form { display: flex; flex-direction: column; gap: var(--esp-2); }
 .footer-contacto input, .footer-contacto textarea {
-  background: #2d3748; border: 1px solid #4a5568; border-radius: 8px;
-  padding: 8px 12px; color: white; font-size: 13px; font-family: inherit; resize: none;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radio-md);
+  padding: 0 var(--esp-4);
+  min-height: 44px;
+  box-sizing: border-box;
+  color: var(--blanco);
+  font-size: 15px;
+  font-family: inherit;
+  resize: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
-.footer-contacto input::placeholder, .footer-contacto textarea::placeholder { color: #9ca3af; }
+.footer-contacto textarea { padding: var(--esp-3) var(--esp-4); }
+.footer-contacto input:focus, .footer-contacto textarea:focus { outline: none; border-color: var(--turquesa); background: rgba(255, 255, 255, 0.1); }
+.footer-contacto input::placeholder, .footer-contacto textarea::placeholder { color: rgba(255, 255, 255, 0.45); }
 .footer-contacto button {
-  align-self: flex-start; background: var(--morado); color: white;
-  border: none; border-radius: 8px; padding: 8px 18px; font-weight: 600; font-size: 13px; cursor: pointer;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--esp-5);
+  background: var(--blanco);
+  color: var(--negro);
+  border: 0;
+  border-radius: var(--radio-pill);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
 }
-.footer-contacto button:hover { background: var(--morado-oscuro); }
-.footer-enviado { background: #2d3748; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--turquesa-claro); }
-.footer-copy { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 24px; }
+@media (hover: hover) and (pointer: fine) {
+  .footer-contacto button:hover { background: var(--turquesa-claro); }
+}
+.footer-enviado { background: rgba(255, 255, 255, 0.06); border-radius: var(--radio-md); padding: var(--esp-3) var(--esp-4); font-size: 14px; color: var(--turquesa-claro); }
+.footer-copy {
+  max-width: 1040px;
+  margin: var(--esp-6) auto 0;
+  padding-top: var(--esp-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: left;
+}

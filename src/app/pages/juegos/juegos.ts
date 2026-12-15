@@ -7,11 +7,13 @@ import { Enfrentamiento, Juego, JuegosRepositorio, nuevoIdCliente, Rol } from '.
 import { hoyLocal } from '../../services/datos/datos';
 import { mensajeError } from '../../services/supabase/supabase';
 import { validarJuegos } from '../../services/juegos/validacion-juego';
+import { avisos } from '../../services/avisos/avisos';
+import { OpcionSelector, SelectorComponent } from '../../components/selector/selector';
 
 @Component({
   selector: 'app-juegos',
   standalone: true,
-  imports: [NavbarComponent, CommonModule, FormsModule, FutterComponent],
+  imports: [NavbarComponent, CommonModule, FormsModule, FutterComponent, SelectorComponent],
   templateUrl: './juegos.html',
   styleUrl: './juegos.css'
 })
@@ -95,17 +97,40 @@ export class Juegos implements OnInit {
     // REQ-12: se guarda el nombre ANTES de quitarla; antes se comparaba después del
     // splice, con la escuadra que ocupaba ese lugar, y la ganadora conservaba sus puntos
     const quitada = enf.escuadras[index];
+    const ganadorAntes = enf.ganador;
     enf.escuadras.splice(index, 1);
     if (quitada && enf.ganador === quitada) enf.ganador = '';
+    avisos.info(quitada ? `Se quitó «${quitada}» del enfrentamiento` : 'Se quitó la escuadra', 'Toca Guardar para confirmarlo.', {
+      texto: 'Deshacer',
+      hacer: () => { enf.escuadras.splice(index, 0, quitada); enf.ganador = ganadorAntes; },
+    });
+  }
+
+  /** Opciones del selector de ganador: solo escuadras ya elegidas en el enfrentamiento */
+  opcionesGanador(enf: Enfrentamiento): OpcionSelector[] {
+    return [...new Set(enf.escuadras.filter(e => !!e))].map(e => ({ valor: e, etiqueta: e }));
   }
 
   eliminarEnfrentamiento(rol: Rol, index: number) {
-    rol.enfrentamientos.splice(index, 1);
+    const [quitado] = rol.enfrentamientos.splice(index, 1);
+    if (!quitado) return;
+    avisos.info('Se eliminó el enfrentamiento', 'Toca Guardar para confirmarlo.', {
+      texto: 'Deshacer',
+      hacer: () => rol.enfrentamientos.splice(index, 0, quitado),
+    });
   }
 
   eliminarRol(juego: Juego, index: number) {
-    juego.roles.splice(index, 1);
+    const [quitado] = juego.roles.splice(index, 1);
     juego.roles.forEach((r, i) => r.numero = i + 1);
+    if (!quitado) return;
+    avisos.info(`Se eliminó el rol ${index + 1}`, 'Toca Guardar para confirmarlo.', {
+      texto: 'Deshacer',
+      hacer: () => {
+        juego.roles.splice(index, 0, quitado);
+        juego.roles.forEach((r, i) => r.numero = i + 1);
+      },
+    });
   }
 
   getPuntosEscuadra(escuadra: string): number {
@@ -144,6 +169,7 @@ export class Juegos implements OnInit {
     const errores = validarJuegos(this.juegos);
     if (errores.length) {
       this.errorGuardado.set(errores[0]);
+      avisos.error('No se guardaron los juegos', this.errorGuardado());
       return;
     }
 
@@ -156,8 +182,10 @@ export class Juegos implements OnInit {
       this.juegos.forEach(j => { const id = ids.get(j.id); if (id !== undefined) j.dbId = id; });
       this.guardado.set(true);
       setTimeout(() => this.guardado.set(false), 3000);
+      avisos.exito('Juegos guardados', 'Los resultados ya cuentan para el ranking.');
     } catch (e) {
       this.errorGuardado.set(mensajeError(e));
+      avisos.error('No se guardaron los juegos', this.errorGuardado());
     } finally {
       this.guardando.set(false);
       this.reintento.set('');
@@ -165,4 +193,4 @@ export class Juegos implements OnInit {
   }
 
   trackByIndex(index: number) { return index; }
-}
+}

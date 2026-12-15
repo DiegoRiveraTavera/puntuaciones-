@@ -10,12 +10,14 @@
   <!-- Selector de escuadra -->
   <div class="card-body">
     <h3>Seleccionar escuadra</h3>
-    <p class="msg-cargando" *ngIf="cargando()">Cargando…</p>
-    <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado() && !datosActuales">⚠️ {{ errorGuardado() }}</p>
-    <select [value]="escuadraSeleccionada" (change)="seleccionar($any($event.target).value)" [disabled]="cargando()">
-      <option value="">-- Elige una escuadra --</option>
-      <option *ngFor="let e of escuadrasDisponibles" [value]="e">{{ e }}</option>
-    </select>
+    <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado() && !datosActuales">{{ errorGuardado() }}</p>
+    <app-selector class="selector-escuadra"
+      [textos]="escuadrasDisponibles"
+      [valor]="escuadraSeleccionada"
+      (valorCambio)="seleccionar($event)"
+      [deshabilitado]="cargando()"
+      [placeholder]="cargando() ? 'Cargando escuadras…' : 'Elige una escuadra'"
+      etiquetaAccesible="Escuadra" />
   </div>
 
   <ng-container *ngIf="datosActuales">
@@ -24,7 +26,20 @@
     <div class="card-body">
       <div class="seccion-titulo">
         <h3>Miembros</h3>
-        <span class="badge-pts">{{ getMiembrosConUniforme() }} con uniforme × 10 = {{ getPuntosUniforme() }} pts</span>
+        <div class="badges">
+          <span class="badge-pts">{{ getMiembrosConUniforme() }} con uniforme · {{ getPuntosUniforme() }} pts</span>
+          <span class="badge-pts morado">Cursos y pruebas · {{ getPuntosCursos() + getPuntosPruebas() }} pts</span>
+        </div>
+      </div>
+
+      <!-- Valores de cada curso y de cada prueba -->
+      <div class="leyenda-cursos" aria-label="Valor de cursos y pruebas">
+        @for (c of cursos; track c.clave) {
+          <span class="leyenda-item">
+            <strong>{{ c.nombre }}</strong>
+            curso {{ c.puntosCurso }} · prueba {{ c.puntosPrueba }} pts
+          </span>
+        }
       </div>
 
       <table class="tabla-formacion">
@@ -32,20 +47,46 @@
           <tr>
             <th>#</th>
             <th>Nombre</th>
-            <th>Uniforme ✓</th>
-            <th>Cursos</th>
-            <th>Pruebas</th>
+            <th>Uniforme</th>
+            <th>Cursos <span class="th-ayuda">(puede tener varios)</span></th>
+            <th>Pruebas que pasó <span class="th-ayuda">(por curso)</span></th>
+            <th class="centro">Pts</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let m of datosActuales.miembros; let i = index">
             <td class="num">{{ i + 1 }}</td>
-            <td><input type="text" [(ngModel)]="m.nombre" placeholder="—" /></td>
+            <td><input type="text" [(ngModel)]="m.nombre" placeholder="—" maxlength="80" autocapitalize="words" /></td>
             <td class="centro">
               <input type="checkbox" [(ngModel)]="m.uniforme" [disabled]="!m.nombre.trim()" />
             </td>
-            <td><input type="text" [(ngModel)]="m.cursos" placeholder="—" /></td>
-            <td><input type="text" [(ngModel)]="m.pruebas" placeholder="—" /></td>
+            <td class="celda-cursos">
+              <div class="chips-cursos" role="group" [attr.aria-label]="'Cursos de ' + (m.nombre || 'miembro ' + (i + 1))">
+                @for (c of cursos; track c.clave) {
+                  <button type="button" class="chip-curso"
+                    [class.activo]="tieneCurso(m, c.clave)"
+                    [attr.aria-pressed]="tieneCurso(m, c.clave)"
+                    [disabled]="!m.nombre.trim()"
+                    [title]="c.nombre + ' · ' + c.puntosCurso + ' pts'"
+                    (click)="alternarCurso(m, c.clave)">{{ c.corto }}</button>
+                }
+              </div>
+            </td>
+            <td class="celda-pruebas">
+              <div class="pruebas-curso">
+                @for (c of cursos; track c.clave) {
+                  <label class="prueba" [class.con-valor]="pruebasDe(m, c.clave) > 0">
+                    <span>{{ c.corto }}</span>
+                    <input type="number" min="0" [max]="maxPruebas" inputmode="numeric" placeholder="0"
+                      [ngModel]="pruebasDe(m, c.clave) || null"
+                      (ngModelChange)="cambiarPruebas(m, c.clave, $event)"
+                      [disabled]="!m.nombre.trim()"
+                      [attr.aria-label]="'Pruebas de ' + c.nombre + ' que pasó ' + (m.nombre || 'el miembro ' + (i + 1))" />
+                  </label>
+                }
+              </div>
+            </td>
+            <td class="centro pts-miembro" [class.cero]="puntosMiembro(m) === 0">{{ puntosMiembro(m) }}</td>
           </tr>
         </tbody>
       </table>
@@ -116,18 +157,25 @@
       <!-- Extras / cuotas -->
       <div class="card-body">
         <h3>Cuotas y adeudos</h3>
+        <p class="ayuda-cuotas">El adeudo se arrastra de un sábado a otro: lo que no se paga hoy se suma al siguiente.</p>
         <div class="mat-row">
-          <label>Cuotas pagadas</label>
-          <input type="number" min="0" [(ngModel)]="datosActuales.extras.cuotas" />
+          <label>Adeudo de sábados anteriores</label>
+          <span class="valor-fijo" [class.negativo]="getAdeudoAnterior() > 0">{{ dinero(getAdeudoAnterior()) }}</span>
         </div>
         <div class="mat-row">
-          <label>Adeudo total</label>
-          <input type="number" min="0" [(ngModel)]="datosActuales.extras.adeudo" />
+          <label for="cuota-dia">Cuota de este sábado</label>
+          <input id="cuota-dia" type="number" min="0" inputmode="decimal" [(ngModel)]="datosActuales.extras.adeudo" />
+        </div>
+        <div class="mat-row">
+          <label for="pago-dia">Pagó hoy</label>
+          <input id="pago-dia" type="number" min="0" inputmode="decimal" [(ngModel)]="datosActuales.extras.cuotas" />
         </div>
         <div class="mat-row total-row">
-          <label>Balance</label>
-          <span [class]="getAdeudo() <= 0 ? 'balance-ok' : 'balance-mal'">
-            {{ getAdeudo() <= 0 ? 'Al corriente' : '$' + getAdeudo() + ' pendiente' }}
+          <label>Adeudo total</label>
+          <span [class]="getAdeudo() > 0 ? 'balance-mal' : 'balance-ok'">
+            @if (getAdeudo() > 0) { {{ dinero(getAdeudo()) }} pendiente }
+            @else if (getAdeudo() < 0) { Saldo a favor {{ dinero(-getAdeudo()) }} }
+            @else { Al corriente }
           </span>
         </div>
       </div>
@@ -150,12 +198,19 @@
             <span>Accesorios</span>
             <span>{{ getPuntosExtras() }}</span>
           </div>
+          <div class="desglose-item">
+            <span>Cursos</span>
+            <span>{{ getPuntosCursos() }}</span>
+          </div>
+          <div class="desglose-item">
+            <span>Pruebas</span>
+            <span>{{ getPuntosPruebas() }}</span>
+          </div>
         </div>
         <button class="btn-guardar" (click)="guardar()" [disabled]="guardando()">
-          {{ guardando() ? 'Guardando…' : '💾 Guardar' }}
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
         </button>
-        <p class="msg-guardado" *ngIf="guardado()">✅ Guardado</p>
-        <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado()">⚠️ {{ errorGuardado() }}</p>
+        <p class="msg-error-guardado" role="alert" *ngIf="errorGuardado()">{{ errorGuardado() }}</p>
       </div>
 
     </div>

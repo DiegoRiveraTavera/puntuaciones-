@@ -1,16 +1,19 @@
 <app-navbar></app-navbar>
 
 <div class="camara-container">
+  <span class="etiqueta">Un solo uso</span>
   <h2>Enlace de sesión</h2>
 
-  <p>Cada enlace se usa una sola vez; al volver a esta página se genera uno nuevo.</p>
+  <p class="ayuda">Cada enlace se usa una sola vez; al volver a esta página se genera uno nuevo.</p>
 
   <p class="enlace">{{ enlace }}</p>
 
-  <a class="boton" [routerLink]="['/sesion', codigoEnlace]">Abrir enlace</a>
-  <button type="button" (click)="copiarEnlace()">Copiar</button>
+  <div class="acciones">
+    <a class="boton" [routerLink]="['/sesion', codigoEnlace]">Abrir enlace</a>
+    <button type="button" (click)="copiarEnlace()">Copiar</button>
+  </div>
 
-  <p class="mensaje" role="status" aria-live="polite">{{ avisoEnlace }}</p>
+  <p class="mensaje" role="status" aria-live="polite">{{ avisoEnlace() }}</p>
 </div>
 
 <app-futter></app-futter>
